@@ -165,20 +165,7 @@ fun AuthScreen(onLoginSuccess: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Logo
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(PrimaryLight),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.School,
-                    contentDescription = null,
-                    tint = Primary,
-                    modifier = Modifier.size(44.dp)
-                )
-            }
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.app.aparatdownloader.R.drawable.logo), null, Modifier.size(96.dp).clip(RoundedCornerShape(20.dp)))
 
             Spacer(modifier = Modifier.height(20.dp))
 

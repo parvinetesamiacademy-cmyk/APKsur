@@ -57,15 +57,16 @@ class MainActivity : ComponentActivity() {
                             prefs.edit().clear().apply()
                             term = null; paid = false; started = false; showLogin = false; isLoggedIn = false
                         })
-                        showLogin -> AuthScreen(onLoginSuccess = { isLoggedIn = true })
+                        showLogin -> { androidx.activity.compose.BackHandler { showLogin = false }; AuthScreen(onLoginSuccess = { isLoggedIn = true }) }
                         !started && term == null -> IntroScreen(onStart = { started = true }, onLogin = { showLogin = true })
-                        term == null -> LevelTermScreen(onTermChosen = { prefs.edit().putString("term", it).apply(); term = it })
+                        term == null -> LevelTermScreen(onTermChosen = { prefs.edit().putString("term", it).apply(); term = it }, onLogin = { showLogin = true })
                         !paid -> PaymentScreen(
                             term = term ?: "",
                             onPay = { prefs.edit().putBoolean("paid", true).apply(); paid = true; true }, // پرداخت جعلی
-                            onCancel = { prefs.edit().remove("term").apply(); term = null }
+                            onCancel = { prefs.edit().remove("term").apply(); term = null },
+                            onLogin = { showLogin = true }
                         )
-                        else -> RegisterScreen(term = term ?: "", onSubmit = { n, p, d ->
+                        else -> RegisterScreen(term = term ?: "", onLogin = { showLogin = true }, onSubmit = { n, p, d ->
                             val api = ApiClient.create { null }
                             val id = android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: "unknown"
                             val res = api.register(RegisterRequest(n, p, d, term ?: "", id, android.os.Build.MODEL))

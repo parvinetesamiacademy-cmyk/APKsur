@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,7 @@ private fun Row(text: String, onClick: () -> Unit) = Card(
 
 /** صفحه اول: انتخاب سطح ← انتخاب ترم. خروجی: مقدار ترم (مثلاً "P3") */
 @Composable
-fun LevelTermScreen(onTermChosen: (String) -> Unit) {
+fun LevelTermScreen(onTermChosen: (String) -> Unit, onLogin: () -> Unit) {
     var level by remember { mutableStateOf<String?>(null) }
     BackHandler(enabled = level != null) { level = null }
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
@@ -67,6 +68,7 @@ fun LevelTermScreen(onTermChosen: (String) -> Unit) {
             fontSize = 13.sp, color = TextSecondary, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
         )
+        TextButton(onClick = onLogin) { Text("قبلاً ثبت‌نام کرده‌ام (ورود)", color = TextSecondary) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (level == null) items(LEVELS.keys.toList()) { k -> Row(k) { level = k } }
             else items(LEVELS[level] ?: emptyList()) { t -> Row(t.label) { onTermChosen(t.value) } }
@@ -76,7 +78,7 @@ fun LevelTermScreen(onTermChosen: (String) -> Unit) {
 
 /** پرداخت جعلی (موقت)؛ بعداً به درگاه واقعی وصل می‌شود. onPay باید ثبت خرید را انجام دهد. */
 @Composable
-fun PaymentScreen(term: String, onPay: suspend () -> Boolean, onCancel: () -> Unit) {
+fun PaymentScreen(term: String, onPay: suspend () -> Boolean, onCancel: () -> Unit, onLogin: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(loading) {
@@ -109,6 +111,7 @@ fun PaymentScreen(term: String, onPay: suspend () -> Boolean, onCancel: () -> Un
             else Text("پرداخت", fontWeight = FontWeight.Bold, color = Surface)
         }
         TextButton(onClick = onCancel, enabled = !loading) { Text("تغییر ترم", color = TextSecondary) }
+        TextButton(onClick = onLogin) { Text("قبلاً ثبت‌نام کرده‌ام (ورود)", color = TextSecondary) }
     }
 }
 
@@ -129,7 +132,7 @@ fun IntroScreen(onStart: () -> Unit, onLogin: () -> Unit) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(28.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Default.School, null, tint = Primary, modifier = Modifier.size(72.dp))
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.app.aparatdownloader.R.drawable.logo), null, Modifier.size(96.dp).clip(RoundedCornerShape(20.dp)))
         Spacer(Modifier.height(16.dp))
         Text("به آکادمی زبان پروین اعتصامی خوش آمدید", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
@@ -152,7 +155,7 @@ private fun digits(x: String) = x.map { c -> when (c) { in '۰'..'۹' -> '0' + (
 
 /** ثبت‌نام بعد از پرداخت؛ onSubmit خطا را به صورت متن (یا null برای موفقیت) برمی‌گرداند */
 @Composable
-fun RegisterScreen(term: String, onSubmit: suspend (name: String, phone: String, nid: String) -> String?) {
+fun RegisterScreen(term: String, onLogin: () -> Unit, onSubmit: suspend (name: String, phone: String, nid: String) -> String?) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var nid by remember { mutableStateOf("") }
@@ -182,5 +185,6 @@ fun RegisterScreen(term: String, onSubmit: suspend (name: String, phone: String,
             enabled = !loading, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Primary)
         ) { if (loading) CircularProgressIndicator(Modifier.size(22.dp), color = Surface, strokeWidth = 2.dp) else Text("ثبت‌نام و شروع", fontWeight = FontWeight.Bold, color = Surface) }
+        TextButton(onClick = onLogin) { Text("قبلاً ثبت‌نام کرده‌ام (ورود)", color = TextSecondary) }
     }
 }
