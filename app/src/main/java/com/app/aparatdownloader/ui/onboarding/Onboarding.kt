@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,16 +50,27 @@ private fun Header(title: String) = Text(
 )
 
 @Composable
-private fun Row(text: String, onClick: () -> Unit) = Card(
-    modifier = Modifier.fillMaxWidth().clickable { onClick() },
+private fun Row(text: String, disabled: Boolean = false, onClick: () -> Unit) {
+    val c = LocalContext.current
+    Card(
+    modifier = Modifier.fillMaxWidth().alpha(if (disabled) 0.45f else 1f).clickable { if (disabled) android.widget.Toast.makeText(c, "این ترم موقتاً غیرفعال است", android.widget.Toast.LENGTH_SHORT).show() else onClick() },
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = Surface)
 ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = TextPrimary, modifier = Modifier.padding(18.dp)) }
+}
 
 /** صفحه اول: انتخاب سطح ← انتخاب ترم. خروجی: مقدار ترم (مثلاً "P3") */
 @Composable
 fun LevelTermScreen(onTermChosen: (String) -> Unit, onLogin: () -> Unit) {
     var level by remember { mutableStateOf<String?>(null) }
+    var off by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(Unit) {
+        try {
+            val r = com.app.aparatdownloader.data.api.ApiClient.create { null }.getLevels()
+            off = r.body()?.disabled?.toSet() ?: emptySet()
+        } catch (e: Exception) { }
+    }
+    fun isOff(v: String) = v.lowercase().replace(" ", "") in off
     BackHandler(enabled = level != null) { level = null }
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
         Header(if (level == null) "سطح خود را انتخاب کنید" else "ترم خود را انتخاب کنید")
@@ -71,7 +83,7 @@ fun LevelTermScreen(onTermChosen: (String) -> Unit, onLogin: () -> Unit) {
         TextButton(onClick = onLogin) { Text("قبلاً ثبت‌نام کرده‌ام (ورود)", color = TextSecondary) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (level == null) items(LEVELS.keys.toList()) { k -> Row(k) { level = k } }
-            else items(LEVELS[level] ?: emptyList()) { t -> Row(t.label) { onTermChosen(t.value) } }
+            else items(LEVELS[level] ?: emptyList()) { t -> val d = isOff(t.value); Row(if (d) t.label + " (غیرفعال)" else t.label, disabled = d) { onTermChosen(t.value) } }
         }
     }
 }

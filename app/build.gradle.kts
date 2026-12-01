@@ -11,8 +11,8 @@ android {
         applicationId = "com.app.aparatdownloader"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 2
+        versionName = (project.findProperty("appVersionName") as String?) ?: "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -20,9 +20,20 @@ android {
         }
     }
 
+    signingConfigs {
+        create("axis") {
+            storeFile = file("axis.jks")
+            storePassword = System.getenv("AXIS_STORE_PASS") ?: "axis1234"
+            keyAlias = "axis"
+            keyPassword = System.getenv("AXIS_KEY_PASS") ?: "axis1234"
+        }
+    }
+
     buildTypes {
+        debug { signingConfig = signingConfigs.getByName("axis") }
         release {
-            isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("axis")
+            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

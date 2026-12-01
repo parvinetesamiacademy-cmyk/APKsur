@@ -23,7 +23,8 @@ data class Playlist(
     val sort_order: Int?,
     val video_count: Int?,
     val first_hash: String? = null,
-    val description: String? = null
+    val description: String? = null,
+    val disabled: Int? = null
 )
 
 data class VideoItem(
@@ -52,11 +53,20 @@ data class MeResponse(
     val server_time: Long?
 )
 
+data class LevelsResponse(val disabled: List<String> = emptyList())
+data class AppConfig(val min_version_code: Int = 0, val update_url: String = "", val message: String = "")
+
 data class PurchaseRequest(val level: String)
 
 data class RegisterRequest(val full_name: String, val phone: String, val national_id: String, val level: String, val device_id: String, val model: String? = null)
 
 interface ApiService {
+    @GET("levels")
+    suspend fun getLevels(): Response<LevelsResponse>
+
+    @GET("app/config")
+    suspend fun getAppConfig(): Response<AppConfig>
+
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequest): Response<LoginResponse>
 

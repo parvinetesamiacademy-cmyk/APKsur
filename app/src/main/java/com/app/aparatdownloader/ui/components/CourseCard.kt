@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -32,10 +33,12 @@ fun CourseCard(playlist: Playlist, onClick: () -> Unit) {
         playlist.first_hash?.takeIf { it.isNotBlank() }?.let { poster = AparatResolver.poster(ctx, it) }
     }
     val cover = poster ?: playlist.cover_url
+    val off = playlist.disabled == 1
     Card(
-        onClick = onClick,
+        onClick = { if (off) android.widget.Toast.makeText(ctx, "این دوره موقتاً غیرفعال است", android.widget.Toast.LENGTH_SHORT).show() else onClick() },
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (off) 0.45f else 1f)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Surface),
@@ -65,7 +68,8 @@ fun CourseCard(playlist: Playlist, onClick: () -> Unit) {
                             .build(),
                         contentDescription = playlist.title,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize()
+                        modifier = Modifier.matchParentSize(),
+                        colorFilter = if (off) androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0f) }) else null
                     )
                 }
             }
@@ -103,7 +107,7 @@ fun CourseCard(playlist: Playlist, onClick: () -> Unit) {
                             )
                         }
                     }
-                    Text("مشاهده دروس", color = Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(if (off) "غیرفعال است" else "مشاهده دروس", color = if (off) TextMuted else Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

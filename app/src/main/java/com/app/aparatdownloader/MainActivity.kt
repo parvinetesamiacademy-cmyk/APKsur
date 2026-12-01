@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,8 +50,30 @@ class MainActivity : ComponentActivity() {
                     var term by remember { mutableStateOf(prefs.getString("term", null)) }
                     var paid by remember { mutableStateOf(prefs.getBoolean("paid", false)) }
                     val ctx = this@MainActivity
+                    var forceUpdate by remember { mutableStateOf<com.app.aparatdownloader.data.api.AppConfig?>(null) }
+                    LaunchedEffect(Unit) {
+                        try {
+                            val cfg = ApiClient.create { null }.getAppConfig().body()
+                            @Suppress("DEPRECATION")
+                            val cur = packageManager.getPackageInfo(packageName, 0).versionCode
+                            if (cfg != null && cur < cfg.min_version_code) forceUpdate = cfg
+                        } catch (e: Exception) { } // بدون اینترنت: عبور
+                    }
+                    forceUpdate?.let { cfg ->
+                        androidx.activity.compose.BackHandler { }
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { },
+                            title = { androidx.compose.material3.Text("آپدیت اجباری") },
+                            text = { androidx.compose.material3.Text(cfg.message.ifBlank { "برای ادامه باید برنامه را به‌روزرسانی کنید." }) },
+                            confirmButton = {
+                                androidx.compose.material3.Button(onClick = {
+                                    try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(cfg.update_url))) } catch (e: Exception) { }
+                                }) { androidx.compose.material3.Text("به‌روزرسانی") }
+                            }
+                        )
+                    }
 
-                    when {
+                    if (forceUpdate != null) Box(Modifier.fillMaxSize()) else when {
                         isLoggedIn -> MainAppScreen(onLogout = {
                             keyStoreManager.clearAll()
                             java.io.File(filesDir, "cache").deleteRecursively()
