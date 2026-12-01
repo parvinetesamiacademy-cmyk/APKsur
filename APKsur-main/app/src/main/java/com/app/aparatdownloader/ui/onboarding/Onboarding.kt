@@ -50,11 +50,14 @@ private fun Header(title: String) = Text(
 )
 
 @Composable
-private fun Row(text: String, disabled: Boolean = false, onClick: () -> Unit) = Card(
-    modifier = Modifier.fillMaxWidth().alpha(if (disabled) 0.45f else 1f).clickable(enabled = !disabled) { onClick() },
+private fun Row(text: String, disabled: Boolean = false, onClick: () -> Unit) {
+    val c = LocalContext.current
+    Card(
+    modifier = Modifier.fillMaxWidth().alpha(if (disabled) 0.45f else 1f).clickable { if (disabled) android.widget.Toast.makeText(c, "این ترم موقتاً غیرفعال است", android.widget.Toast.LENGTH_SHORT).show() else onClick() },
     shape = RoundedCornerShape(16.dp),
     colors = CardDefaults.cardColors(containerColor = Surface)
 ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = TextPrimary, modifier = Modifier.padding(18.dp)) }
+}
 
 /** صفحه اول: انتخاب سطح ← انتخاب ترم. خروجی: مقدار ترم (مثلاً "P3") */
 @Composable
@@ -80,7 +83,7 @@ fun LevelTermScreen(onTermChosen: (String) -> Unit, onLogin: () -> Unit) {
         TextButton(onClick = onLogin) { Text("قبلاً ثبت‌نام کرده‌ام (ورود)", color = TextSecondary) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (level == null) items(LEVELS.keys.toList()) { k -> Row(k) { level = k } }
-            else items(LEVELS[level] ?: emptyList()) { t -> val d = isOff(t.value); Row(if (d) t.label + " (به‌زودی)" else t.label, disabled = d) { onTermChosen(t.value) } }
+            else items(LEVELS[level] ?: emptyList()) { t -> val d = isOff(t.value); Row(if (d) t.label + " (غیرفعال)" else t.label, disabled = d) { onTermChosen(t.value) } }
         }
     }
 }

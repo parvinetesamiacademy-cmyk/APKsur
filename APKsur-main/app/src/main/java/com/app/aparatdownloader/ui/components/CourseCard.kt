@@ -35,8 +35,7 @@ fun CourseCard(playlist: Playlist, onClick: () -> Unit) {
     val cover = poster ?: playlist.cover_url
     val off = playlist.disabled == 1
     Card(
-        onClick = onClick,
-        enabled = !off,
+        onClick = { if (off) android.widget.Toast.makeText(ctx, "این دوره موقتاً غیرفعال است", android.widget.Toast.LENGTH_SHORT).show() else onClick() },
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (off) 0.45f else 1f)
@@ -108,7 +107,7 @@ fun CourseCard(playlist: Playlist, onClick: () -> Unit) {
                             )
                         }
                     }
-                    Text(if (off) "به‌زودی" else "مشاهده دروس", color = if (off) TextMuted else Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(if (off) "غیرفعال است" else "مشاهده دروس", color = if (off) TextMuted else Primary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
