@@ -30,6 +30,11 @@ jobs:
       with:
         gradle-version: '8.5'
 
+    - name: Restore keystore (اختیاری، از Secrets)
+      env:
+        KS: ${{ secrets.KEYSTORE_BASE64 }}
+      run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > app/release.jks; fi
+
     - name: Resolve version
       run: |
         VN="${{ github.event.inputs.version_name }}"
@@ -41,6 +46,10 @@ jobs:
         fi
 
     - name: Build Release APK
+      env:
+        AXIS_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        AXIS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        AXIS_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
       run: gradle assembleRelease $VERSION_ARGS
 
     - name: Upload APK

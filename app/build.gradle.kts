@@ -22,10 +22,11 @@ android {
 
     signingConfigs {
         create("axis") {
-            storeFile = file("axis.jks")
-            storePassword = System.getenv("AXIS_STORE_PASS") ?: "axis1234"
-            keyAlias = "axis"
-            keyPassword = System.getenv("AXIS_KEY_PASS") ?: "axis1234"
+            fun env(k: String, d: String) = System.getenv(k)?.takeIf { it.isNotBlank() } ?: d
+            storeFile = file("release.jks").takeIf { it.exists() } ?: file("axis.jks")
+            storePassword = env("AXIS_STORE_PASS", "axis1234")
+            keyAlias = env("AXIS_KEY_ALIAS", "axis")
+            keyPassword = env("AXIS_KEY_PASS", "axis1234")
         }
     }
 
